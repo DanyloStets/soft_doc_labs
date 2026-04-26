@@ -1,1 +1,0 @@
-DB_URL = "mysql+pymysql://root:pass@localhost/project_db"
