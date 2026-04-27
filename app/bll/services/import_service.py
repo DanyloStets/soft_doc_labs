@@ -28,3 +28,24 @@ class ImportService(IImportService):
         print("TASKS CREATED:", len(tasks))
 
         self.task_repo.save_tasks(tasks)
+
+    def get_all_tasks(self):
+        """Отримує всі завдання з бази даних через репозиторій"""
+        return self.task_repo.get_all()
+
+    def create_task(self, name, duration, project_name, user_name):
+        """Створює нове завдання вручну через веб-форму"""
+        task = Task(
+            name=name,
+            duration=int(duration),
+            project_name=project_name,
+            user_name=user_name
+        )
+        self.task_repo.add(task)
+
+    def mark_as_completed(self, task_id):
+        """Логіка завершення завдання"""
+        task = self.task_repo.get_by_id(task_id)
+        if task:
+            task.is_completed = True
+            self.task_repo.update(task)
