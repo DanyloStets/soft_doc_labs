@@ -1,3 +1,9 @@
+import sys
+import os
+
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+sys.path.insert(0, BASE_DIR)
+
 from flask import Flask, render_template, request, redirect, url_for
 import os
 
@@ -24,23 +30,23 @@ def index():
 
 @app.route('/task/create', methods=['POST'])
 def create():
-    # Отримуємо дані з форми
     title = request.form.get('title')
-    description = request.form.get('description')
-    
-    # Передаємо на BLL для збереження
-    task_service.create_task(title, description)
+
+    duration = 0
+
+    task_service.add_new_task(title, duration)
     return redirect(url_for('index'))
 
 @app.route('/task/complete/<int:task_id>')
 def complete(task_id):
-    task_service.mark_as_completed(task_id)
+    task_service.complete_task(task_id)
     return redirect(url_for('index'))
 
 @app.route('/task/delete/<int:task_id>')
 def delete(task_id):
     task_service.delete_task(task_id)
     return redirect(url_for('index'))
+
 
 if __name__ == '__main__':
     app.run(host='127.0.0.1', port=5000, debug=True)

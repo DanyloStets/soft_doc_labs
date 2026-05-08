@@ -33,15 +33,15 @@ class TaskRepository(ITaskRepository):
         finally:
             session.close()
 
-    def create_task(self, name, duration, project, user):
-        from app.dal.orm.entities import TaskEntity
-        new_task = TaskEntity(
-            name=name, 
-            duration=int(duration), 
-            project=project, 
-            user=user
-        )
-        self.task_repo.add(new_task)
+    # def create_task(self, name, duration, project, user):
+    #     from app.dal.orm.entities import TaskEntity
+    #     new_task = TaskEntity(
+    #         name=name, 
+    #         duration=int(duration), 
+    #         project=project, 
+    #         user=user
+    #     )
+    #     self.task_repo.add(new_task)
 
     def delete(self, task_id):
         session = SessionLocal()
@@ -52,3 +52,28 @@ class TaskRepository(ITaskRepository):
                 session.commit()
         finally:
             session.close()
+
+    def delete_by_id(self, task_id):
+        session = SessionLocal()
+        task = session.query(TaskEntity).filter(TaskEntity.id == task_id).first()
+        if task:
+            session.delete(task)
+            session.commit()
+        session.close()
+
+    def add(self, entity):
+        session = SessionLocal()
+        session.add(entity)
+        session.commit()
+        session.close()
+
+    def update_status(self, task_id, status):
+        session = SessionLocal()
+        try:
+            task = session.query(TaskEntity).filter(TaskEntity.id == task_id).first()
+            if task:
+                task.is_completed = status
+                session.commit()
+        finally:
+            session.close()
+            

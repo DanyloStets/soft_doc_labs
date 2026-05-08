@@ -30,11 +30,9 @@ class ImportService(IImportService):
         self.task_repo.save_tasks(tasks)
 
     def get_all_tasks(self):
-        """Отримує всі завдання з бази даних через репозиторій"""
         return self.task_repo.get_all()
 
     def create_task(self, name, duration, project_name, user_name):
-        """Створює нове завдання вручну через веб-форму"""
         task = Task(
             name=name,
             duration=int(duration),
@@ -43,9 +41,19 @@ class ImportService(IImportService):
         )
         self.task_repo.add(task)
 
-    def mark_as_completed(self, task_id):
-        """Логіка завершення завдання"""
-        task = self.task_repo.get_by_id(task_id)
-        if task:
-            task.is_completed = True
-            self.task_repo.update(task)
+    def complete_task(self, task_id):
+        self.task_repo.update_status(task_id, True)
+
+    def delete_task(self, task_id):
+        self.task_repo.delete_by_id(task_id)
+
+    def add_new_task(self, name, duration):
+        from app.dal.orm.entities import TaskEntity
+        
+        new_entity = TaskEntity(
+            name=name,
+            duration=duration,
+            project="Manual", 
+            user="Admin"
+        )
+        self.task_repo.add(new_entity)

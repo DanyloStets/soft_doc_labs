@@ -10,3 +10,4 @@ class TaskEntity(Base):
     duration = Column(Integer)
     project = Column(Text)
     user = Column(Text)
+    
