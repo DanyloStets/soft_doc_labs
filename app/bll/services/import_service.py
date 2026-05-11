@@ -28,3 +28,32 @@ class ImportService(IImportService):
         print("TASKS CREATED:", len(tasks))
 
         self.task_repo.save_tasks(tasks)
+
+    def get_all_tasks(self):
+        return self.task_repo.get_all()
+
+    def create_task(self, name, duration, project_name, user_name):
+        task = Task(
+            name=name,
+            duration=int(duration),
+            project_name=project_name,
+            user_name=user_name
+        )
+        self.task_repo.add(task)
+
+    def complete_task(self, task_id):
+        self.task_repo.update_status(task_id, True)
+
+    def delete_task(self, task_id):
+        self.task_repo.delete_by_id(task_id)
+
+    def add_new_task(self, name, duration):
+        from app.dal.orm.entities import TaskEntity
+        
+        new_entity = TaskEntity(
+            name=name,
+            duration=duration,
+            project="Manual", 
+            user="Admin"
+        )
+        self.task_repo.add(new_entity)

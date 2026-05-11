@@ -1,35 +1,54 @@
-from fastapi import FastAPI
+import sys
+import os
+
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+sys.path.insert(0, BASE_DIR)
+
+from flask import Flask, render_template, request, redirect, url_for
+import os
+
 from app.dal.csv_reader import CsvReader
 from app.dal.repositories.task_repository import TaskRepository
 from app.bll.services.import_service import ImportService
+from app.dal.db_context import Base, engine
 
-app = FastAPI()
+template_dir = os.path.abspath('app/templates')
+app = Flask(__name__, template_folder=template_dir)
 
-csv_reader = CsvReader()
-repo = TaskRepository()
-service = ImportService(csv_reader, repo)
+Base.metadata.create_all(bind=engine)
 
-@app.post("/import")
-def import_data():
-    service.import_data("app/data/data.csv")
-    return {"status": "imported"}
+reader = CsvReader()
+repository = TaskRepository()
 
-@app.get("/tasks")
-def get_tasks():
-    from app.dal.db_context import SessionLocal
-    from app.dal.orm.entities import TaskEntity
+task_service = ImportService(csv_reader=reader, task_repo=repository)
 
-    session = SessionLocal()
-    tasks = session.query(TaskEntity).limit(10).all()
+@app.route('/')
+def index():
+    # Отримуємо всі завдання через BLL
+    tasks = task_service.get_all_tasks()
+    return render_template('index.html', tasks=tasks)
 
-    result = []
-    for t in tasks:
-        result.append({
-            "id": t.id,
-            "name": t.name,
-            "project": t.project,
-            "user": t.user
-        })
+@app.route('/task/create', methods=['POST'])
+def create():
+    title = request.form.get('title')
 
-    session.close()
-    return result
+    duration = 0
+
+    task_service.add_new_task(title, duration)
+    return redirect(url_for('index'))
+
+@app.route('/task/complete/<int:task_id>')
+def complete(task_id):
+    task_service.complete_task(task_id)
+    return redirect(url_for('index'))
+
+@app.route('/task/delete/<int:task_id>')
+def delete(task_id):
+    task_service.delete_task(task_id)
+    return redirect(url_for('index'))
+
+
+if __name__ == '__main__':
+    app.run(host='127.0.0.1', port=5000, debug=True)
+    app.run(debug=True)
+    
